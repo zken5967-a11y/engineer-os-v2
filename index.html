@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENGINEER OS V2</title>
+
+<style>
+:root{
+--bg:#030812;
+--panel:#081728;
+--panel2:#0b2036;
+--cyan:#00e5ff;
+--blue:#008cff;
+--text:#e5f7ff;
+--muted:#8daac0;
+--line:#16405c;
+--green:#34f5ae;
+--red:#ff637d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+background:radial-gradient(circle at top right,#0b2543,var(--bg) 50%);
+color:var(--text);
+font-family:Arial,sans-serif;
+min-height:100vh;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{
+outline:2px solid var(--cyan);
+outline-offset:3px;
+}
+#boot{
+position:fixed;
+inset:0;
+z-index:100;
+background:#02070e;
+display:grid;
+place-content:center;
+text-align:center;
+padding:25px;
+transition:.6s;
+}
+.bootlogo{
+font-size:65px;
+color:var(--cyan);
+text-shadow:0 0 30px var(--cyan);
+animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{to{opacity:.5;transform:scale(1.06)}}
+.loading{
+width:280px;
+max-width:80vw;
+height:5px;
+background:#10283c;
+margin:25px auto;
+overflow:hidden;
+}
+.loading div{
+height:100%;
+width:0;
+background:var(--cyan);
+box-shadow:0 0 20px var(--cyan);
+animation:load 1.6s forwards;
+}
+@keyframes load{to{width:100%}}
+.app{
+display:grid;
+grid-template-columns:250px minmax(0,1fr);
+min-height:100vh;
+}
+.sidebar{
+position:sticky;
+top:0;
+height:100vh;
+overflow:auto;
+background:#040c17;
+border-right:1px solid var(--line);
+padding:22px 14px;
+z-index:5;
+}
+.brand{
+text-align:center;
+padding:15px 0 28px;
+color:var(--cyan);
+}
+.brand b{
+display:block;
+font-size:23px;
+letter-spacing:2px;
+text-shadow:0 0 12px #00e5ff80;
+}
+.brand small{color:var(--muted);letter-spacing:3px}
+.navbtn{
+width:100%;
+text-align:left;
+background:none;
+border:0;
+border-left:3px solid transparent;
+color:#a8c5d9;
+padding:12px;
+border-radius:5px;
+margin-bottom:4px;
+}
+.navbtn:hover,.navbtn.active{
+color:var(--cyan);
+background:#07334b;
+border-left-color:var(--cyan);
+}
+.online{
+margin-top:28px;
+border:1px solid var(--line);
+padding:13px;
+font-size:11px;
+color:var(--green);
+}
+.main{min-width:0;padding:20px 26px}
+.topbar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:15px;
+border-bottom:1px solid var(--line);
+padding-bottom:15px;
+margin-bottom:22px;
+}
+.clock{color:var(--cyan);text-align:right;font-variant-numeric:tabular-nums}
+.clock b{font-size:25px;display:block}
+.clock small{color:var(--muted)}
+.menu-toggle{display:none}
+.hero{
+position:relative;
+overflow:hidden;
+border:1px solid #08739b;
+background:
+linear-gradient(90deg,#06101ef5 25%,#062644c0),
+repeating-linear-gradient(0deg,transparent 0 29px,#00e5ff12 30px),
+repeating-linear-gradient(90deg,transparent 0 29px,#00e5ff12 30px);
+padding:35px;
+min-height:245px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:20px;
+}
+.hero h1{font-size:clamp(27px,4vw,50px);margin:10px 0}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:#b2d1e4;max-width:570px;line-height:1.6}
+.hero-art{width:32%;max-width:320px;min-width:130px;opacity:.8}
+.eyebrow{
+color:var(--cyan);
+font-size:11px;
+letter-spacing:2px;
+font-weight:bold;
+}
+.btn{
+border:1px solid var(--cyan);
+background:#00e5ff15;
+color:var(--cyan);
+padding:11px 17px;
+border-radius:5px;
+transition:.2s;
+}
+.btn:hover{
+background:var(--cyan);
+color:#00121c;
+box-shadow:0 0 15px #00e5ff66;
+}
+.btn.primary{
+background:var(--cyan);
+color:#00131e;
+font-weight:bold;
+}
+.btn.secondary{border-color:var(--line);color:var(--muted)}
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:12px;
+margin:18px 0 28px;
+}
+.stat,.panel,.module,.topic-card{
+background:linear-gradient(145deg,var(--panel2),var(--panel));
+border:1px solid var(--line);
+border-radius:8px;
+padding:17px;
+}
+.stat strong{display:block;color:var(--cyan);font-size:29px;margin-bottom:5px}
+.stat small,.muted{color:var(--muted)}
+.section-title{
+color:var(--cyan);
+border-left:4px solid var(--cyan);
+padding-left:12px;
+margin:25px 0 15px;
+letter-spacing:1px;
+}
+.modules{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:15px;
+}
+.module{
+cursor:pointer;
+transition:.2s;
+overflow:hidden;
+}
+.module:hover,.topic-card:hover{
+border-color:var(--cyan);
+transform:translateY(-3px);
+box-shadow:0 0 22px #00e5ff19;
+}
+.module-icon{
+height:115px;
+display:grid;
+place-items:center;
+font-size:65px;
+background:
+radial-gradient(circle,#00557b66,transparent 65%),
+repeating-linear-gradient(90deg,transparent 0 19px,#00e5ff0a 20px);
+color:var(--cyan);
+border-bottom:1px solid var(--line);
+}
+.module h3{margin:14px 0 8px}
+.module p{color:var(--muted);font-size:13px;line-height:1.5}
+.progress-track{
+height:6px;
+background:#102b40;
+border-radius:20px;
+overflow:hidden;
+margin:10px 0;
+}
+.progress-fill{
+height:100%;
+background:linear-gradient(90deg,var(--blue),var(--cyan));
+transition:.4s;
+}
+.progress-row{
+display:flex;
+justify-content:space-between;
+gap:8px;
+color:var(--muted);
+font-size:12px;
+}
+.toolbar{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin:16px 0;
+}
+input,textarea,select{
+background:#040e1b;
+border:1px solid var(--line);
+color:var(--text);
+padding:12px;
+border-radius:6px;
+width:100%;
+}
+input::placeholder,textarea::placeholder{color:#66859b}
+.search{max-width:480px}
+.topic-list{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:14px;
+}
+.topic-card{cursor:pointer;transition:.2s}
+.topic-card small{color:var(--cyan)}
+.lesson{
+max-width:1050px;
+margin:auto;
+}
+.lesson-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+}
+.lesson h1{font-size:clamp(25px,4vw,42px)}
+.lesson p,.lesson li{line-height:1.75;color:#b9d1e1}
+.diagram{
+background:#03101e;
+border:1px solid #0a6d91;
+border-radius:8px;
+overflow:hidden;
+margin:20px 0;
+}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram-caption{
+padding:10px;
+color:var(--muted);
+font-size:12px;
+border-top:1px solid var(--line);
+}
+.lesson-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:14px;
+}
+.panel h3{color:var(--cyan);margin-top:0}
+.panel ul,.panel ol{padding-left:22px}
+.full{grid-column:1/-1}
+.notice{
+border-left:3px solid var(--blue);
+background:#071e32;
+padding:15px;
+color:#b9d1e1;
+margin:15px 0;
+line-height:1.6;
+}
+.timer-wrap{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+}
+.timer{
+--pct:100%;
+width:110px;
+height:110px;
+border-radius:50%;
+background:conic-gradient(var(--cyan) var(--pct),#15324a 0);
+display:grid;
+place-items:center;
+position:relative;
+flex-shrink:0;
+}
+.timer:before{
+content:"";
+position:absolute;
+inset:8px;
+background:#071625;
+border-radius:50%;
+}
+.timer-inner{position:relative;text-align:center}
+.timer-inner b{display:block;font-size:32px;color:var(--cyan)}
+.timer-inner small{font-size:10px;color:var(--muted)}
+.timer.warning{--timer-color:var(--red);background:conic-gradient(var(--red) var(--pct),#15324a 0)}
+.timer.warning b{color:var(--red)}
+.quiz-box{max-width:760px;margin:auto}
+.answer{
+width:100%;
+text-align:left;
+margin:7px 0;
+padding:15px;
+border:1px solid var(--line);
+background:#061322;
+color:var(--text);
+border-radius:6px;
+}
+.answer:not(:disabled):hover{border-color:var(--cyan);background:#0b344a}
+.answer.correct{border-color:var(--green);color:var(--green)}
+.answer.wrong{border-color:var(--red);color:var(--red)}
+.answer:disabled{opacity:1}
+.score-big{font-size:70px;color:var(--cyan);text-align:center;font-weight:bold}
+.review{
+border-bottom:1px solid var(--line);
+padding:15px 0;
+}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:12px;text-align:left;border-bottom:1px solid var(--line)}
+.table-wrap{overflow:auto}
+textarea{min-height:220px;resize:vertical}
+.footer{
+text-align:center;
+color:#5e8197;
+font-size:11px;
+padding:35px 0 15px;
+letter-spacing:2px;
+}
+.empty{text-align:center;color:var(--muted);padding:35px}
+@media(max-width:900px){
+.app{grid-template-columns:1fr}
+.sidebar{
+position:fixed;
+left:-270px;
+width:250px;
+transition:.3s;
+}
+.sidebar.open{left:0}
+.menu-toggle{display:inline-block}
+.main{padding:15px}
+}
+@media(max-width:650px){
+.stats{grid-template-columns:1fr 1fr}
+.lesson-grid{grid-template-columns:1fr}
+.hero{padding:20px}
+.hero-art{display:none}
+.topbar{font-size:13px}
+.clock b{font-size:20px}
+.modules,.topic-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div id="boot">
+<div class="bootlogo">⚙</div>
+<h2 style="color:#00e5ff;letter-spacing:4px">ENGINEER OS V2</h2>
+<small id="bootText" style="color:#8daac0">INITIALIZING ENGINEERING SYSTEM...</small>
+<div class="loading"><div></div></div>
+<small style="color:#00e5ff">SYSTEM BUILD 2.0</small>
+</div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<div style="font-size:48px">⚙</div>
+<b>ENGINEER OS</b>
+<small>VERSION 2.0</small>
+</div>
+
+<div id="navigation"></div>
+
+<div class="online">
+● SYSTEM ONLINE<br><br>
+<span style="color:#6f9db4">LOCAL STORAGE ACTIVE</span>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div>
+<button class="btn menu-toggle" onclick="toggleMenu()">☰</button>
+<span style="color:var(--cyan)"> ENGINEERING LEARNING PLATFORM</span>
+</div>
+<div class="clock">
+<b id="clock">00:00:00</b>
+<small id="date">--</small>
+</div>
+</header>
+
+<div id="content"></div>
+
+<footer class="footer">
+ENGINEER OS V2 © 2026<br>
+LEARN • PRACTICE • MASTER
+</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+
+/*
+DATA MATERI
+Format:
+judul, pengertian, komponen, alur,
+contoh, kesimpulan, pertanyaan,
+jawaban benar, tiga jawaban salah
+*/
+
+const modules=[
+{id:"mechanical",name:"Teknik Mesin Dasar",icon:"⚙",desc:"Gaya, energi, torsi dan mekanisme."},
+{id:"motor",name:"Teknik Sepeda Motor",icon:"🏍",desc:"Mesin, transmisi dan sistem kendaraan."},
+{id:"electric",name:"Kelistrikan Otomotif",icon:"ϟ",desc:"Arus, tegangan, sensor dan ECU."},
+{id:"safety",name:"Sistem Keselamatan",icon:"◉",desc:"ABS, ESC, TCS, EBD dan lainnya."},
+{id:"drawing",name:"Gambar Teknik",icon:"▱",desc:"Proyeksi, skala dan gambar kerja."},
+{id:"measure",name:"Alat Ukur Teknik",icon:"⌖",desc:"Jangka sorong, mikrometer dan alat ukur."},
+{id:"material",name:"Material & Manufaktur",icon:"⬡",desc:"Material, press, welding dan produksi."},
+{id:"k3",name:"K3 & Bengkel",icon:"⛑",desc:"Keselamatan dan pengenalan bengkel."}
+];
+
+const raw={
+
+mechanical:[
+["Gaya","Gaya adalah interaksi yang dapat mengubah gerak atau bentuk benda. Satuannya newton (N).","Besar gaya|Arah gaya|Benda yang dikenai gaya","Interaksi|Gaya bekerja|Gerak atau bentuk berubah","Mendorong kotak dapat membuatnya bergerak.","Gaya mempunyai besar dan arah.","Apa satuan gaya?","Newton","Volt|Ohm|Watt"],
+["Torsi","Torsi adalah kecenderungan gaya menghasilkan putaran terhadap suatu sumbu. Secara sederhana τ = F × r untuk gaya tegak lurus.","Gaya (F)|Lengan momen (r)|Sumbu putar","Gaya bekerja|Timbul momen|Benda cenderung berputar","Gagang kunci yang lebih panjang dapat menghasilkan torsi lebih besar pada gaya yang sama.","Torsi dipengaruhi gaya dan lengan momen.","Apa satuan torsi?","N·m","Volt|Ampere|Pascal"],
+["Energi dan Usaha","Energi adalah kemampuan melakukan usaha. Usaha mekanik pada gaya searah perpindahan dinyatakan W = F × s.","Gaya|Perpindahan|Energi","Gaya bekerja|Benda berpindah|Usaha dilakukan","Gaya 10 N yang memindahkan benda 2 m menghasilkan usaha 20 J jika searah.","Usaha mekanik memiliki satuan joule.","Apa satuan usaha?","Joule","Ohm|Ampere|Meter"],
+["Daya Mekanik","Daya menunjukkan seberapa cepat usaha atau energi dilakukan. Rumus dasar P = W/t.","Usaha (W)|Waktu (t)|Daya (P)","Energi digunakan|Waktu berlangsung|Daya terukur","Usaha 100 J dalam 10 detik menghasilkan daya 10 W.","Daya berkaitan dengan laju penggunaan energi.","Apa satuan daya?","Watt","Newton|Liter|Ohm"]
+],
+
+motor:[
+["Siklus Mesin 4 Tak","Mesin empat langkah menyelesaikan satu siklus kerja dalam empat langkah piston dan dua putaran poros engkol.","Langkah hisap|Kompresi|Usaha dan buang","Udara/campuran masuk|Dikompresi|Menghasilkan kerja lalu gas dibuang","Motor empat tak menggunakan siklus ini untuk menghasilkan tenaga secara berulang.","Empat langkah membentuk satu siklus kerja.","Berapa langkah dalam satu siklus mesin 4 tak?","Empat","Dua|Tiga|Enam"],
+["Mesin 2 Tak","Mesin dua langkah menyelesaikan siklus dalam dua langkah piston. Pertukaran gas berlangsung melalui proses yang saling berhubungan.","Piston|Port silinder|Poros engkol","Kompresi|Pembakaran dan ekspansi|Pertukaran gas","Mesin dua tak ditemukan pada sejumlah kendaraan dan mesin kecil.","Satu siklus terjadi dalam dua langkah piston.","Berapa langkah piston pada satu siklus 2 tak?","Dua","Empat|Enam|Delapan"],
+["Piston dan Crankshaft","Piston bergerak bolak-balik di silinder. Connecting rod meneruskan gerak menuju crankshaft yang mengubahnya menjadi putaran.","Piston|Connecting rod|Crankshaft","Piston bergerak|Batang meneruskan gerak|Poros engkol berputar","Putaran crankshaft menjadi dasar penyaluran tenaga mesin.","Crankshaft mengubah gerak bolak-balik menjadi gerak putar.","Apa fungsi utama crankshaft dalam mekanisme ini?","Mengubah gerak bolak-balik menjadi putaran","Mengukur tegangan|Menyaring udara|Menyimpan bahan bakar"],
+["SOHC dan DOHC","SOHC menggunakan satu poros nok di kepala silinder, sedangkan DOHC menggunakan dua poros nok. Rancangan katup dapat berbeda tergantung mesin.","Camshaft|Katup|Kepala silinder","Camshaft berputar|Mekanisme menggerakkan katup|Pertukaran gas berlangsung","DOHC umum dijumpai pada berbagai mesin modern.","Perbedaan utama SOHC dan DOHC adalah jumlah poros nok.","Berapa poros nok pada DOHC?","Dua","Satu|Tiga|Empat"],
+["Transmisi","Transmisi mengubah perbandingan putaran dan torsi melalui susunan roda gigi untuk menyesuaikan kebutuhan kendaraan.","Input shaft|Roda gigi|Output shaft","Putaran masuk|Rasio gigi bekerja|Putaran keluar berubah","Rasio berbeda membantu menyesuaikan tenaga dan kecepatan.","Rasio gigi menentukan hubungan putaran input dan output.","Apa fungsi utama transmisi?","Mengubah perbandingan putaran dan torsi","Mengukur suhu|Menyimpan listrik|Menyaring oli"],
+["Sistem Pendinginan","Sistem pendinginan membantu menjaga suhu mesin dalam rentang kerja yang sesuai melalui pelepasan panas.","Mesin|Media pendingin|Pelepas panas","Panas dihasilkan|Panas dipindahkan|Panas dilepas","Pendinginan dapat menggunakan udara atau cairan tergantung rancangan.","Pendinginan membantu mengontrol suhu kerja mesin.","Apa tujuan sistem pendinginan?","Menjaga suhu kerja mesin","Menaikkan tekanan ban|Menghasilkan listrik|Mengukur kecepatan"]
+],
+
+electric:[
+["Tegangan Arus dan Hambatan","Tegangan adalah beda potensial listrik (V), arus adalah aliran muatan (A), dan hambatan menentang arus (Ω). Hukum Ohm: V = I × R.","Tegangan (V)|Arus (I)|Hambatan (R)","Beda potensial|Arus mengalir|Hambatan memengaruhi arus","Pada hambatan 4 Ω dan tegangan 12 V, arus ideal adalah 3 A.","Ketiga besaran dihubungkan oleh hukum Ohm.","Apa satuan hambatan?","Ohm","Volt|Watt|Newton"],
+["Rangkaian Seri dan Paralel","Rangkaian seri memiliki satu jalur arus. Rangkaian paralel memiliki cabang. Pada paralel ideal, tegangan tiap cabang sama.","Sumber listrik|Jalur rangkaian|Beban","Sumber memberikan energi|Arus melalui jalur|Beban bekerja","Lampu pada cabang paralel dapat bekerja secara terpisah.","Susunan rangkaian menentukan hubungan arus dan tegangan.","Pada rangkaian paralel ideal, besaran apa sama di tiap cabang?","Tegangan","Jumlah hambatan|Daya total|Arus total"],
+["Sistem Pengisian","Sistem pengisian mengubah energi mekanik menjadi energi listrik untuk menyuplai sistem dan membantu menjaga muatan baterai.","Alternator|Rectifier regulator|Baterai","Energi mekanik|Energi listrik|Penyaluran ke sistem","Alternator menghasilkan listrik saat mesin beroperasi.","Sistem pengisian menyediakan energi listrik kendaraan.","Komponen apa mengubah energi mekanik menjadi listrik?","Alternator","Piston|Kaliper|Knalpot"],
+["Sistem Starter","Sistem starter menggunakan energi listrik untuk memutar mesin agar proses kerja mesin dapat dimulai.","Baterai|Rangkaian starter|Motor starter","Energi listrik|Motor berputar|Mesin mulai berputar","Motor starter membantu memulai putaran mesin.","Motor starter mengubah energi listrik menjadi gerak putar.","Apa fungsi motor starter?","Membantu memutar mesin saat awal","Mendinginkan radiator|Mengukur tekanan|Menyaring bahan bakar"],
+["ECU dan Sensor","ECU memproses informasi dari sensor dan menghasilkan perintah sesuai program sistem kendaraan.","Sensor|ECU|Aktuator","Sensor membaca kondisi|ECU memproses|Aktuator merespons","Sensor suhu memberikan informasi suhu kepada unit kontrol.","ECU berperan sebagai pusat pengolahan informasi elektronik.","Apa fungsi utama ECU?","Memproses informasi dan mengendalikan sistem","Menyimpan bahan bakar|Mengubah ukuran ban|Menghasilkan udara"],
+["Sistem Injeksi EFI","EFI mengatur penyaluran bahan bakar secara elektronik berdasarkan informasi sensor dan strategi ECU.","Sensor|ECU|Injektor","Kondisi dibaca|ECU menentukan perintah|Bahan bakar disalurkan","Sistem injeksi dapat menyesuaikan suplai bahan bakar dengan kondisi kerja.","EFI menggunakan kontrol elektronik untuk penyaluran bahan bakar.","Komponen apa menerima perintah penyemprotan bahan bakar?","Injektor","Radiator|Kampas rem|Piston"]
+],
+
+safety:[
+["ABS","Anti-lock Braking System membantu mencegah roda terkunci ketika pengereman sehingga kendaraan lebih mudah dikendalikan.","Wheel speed sensor|Unit kontrol ABS|Hydraulic modulator","Kecepatan roda dibaca|Potensi penguncian dikenali|Tekanan rem diatur","ABS membantu menjaga kendali arah saat pengereman.","ABS tidak menghilangkan kebutuhan menjaga jarak dan berkendara aman.","Apa fungsi utama ABS?","Membantu mencegah roda terkunci","Menambah tenaga mesin|Mengisi baterai|Mengukur bahan bakar"],
+["ESC","Electronic Stability Control membantu menjaga kestabilan kendaraan ketika arah gerak tidak sesuai dengan respons pengemudi.","Sensor gerak dan kemudi|Unit kontrol|Sistem pengereman","Arah dan gerak dibaca|Penyimpangan dikenali|Sistem membantu koreksi","ESC banyak digunakan pada kendaraan roda empat.","ESC membantu kestabilan tetapi tetap dibatasi kondisi fisika dan jalan.","Apa tujuan utama ESC?","Membantu menjaga kestabilan kendaraan","Mengatur volume radio|Mendinginkan mesin|Mengukur oli"],
+["TCS","Traction Control System membantu mengurangi kehilangan traksi akibat roda penggerak berputar berlebihan.","Sensor kecepatan roda|Unit kontrol|Sistem penggerak","Putaran roda dibaca|Selip terdeteksi|Tenaga disesuaikan","TCS membantu menjaga traksi pada kondisi tertentu.","TCS membantu mengurangi selip roda penggerak.","Apa fungsi utama TCS?","Membantu mengurangi selip roda penggerak","Menambah kapasitas tangki|Mengatur lampu|Menaikkan suhu mesin"],
+["EBD","Electronic Brakeforce Distribution mengatur distribusi gaya pengereman sesuai kondisi kendaraan.","Sensor kendaraan|Unit kontrol|Sistem rem","Kondisi dibaca|Distribusi dihitung|Gaya pengereman disesuaikan","EBD membantu pembagian gaya pengereman antara bagian kendaraan.","EBD berfokus pada distribusi pengereman.","Apa fokus utama EBD?","Distribusi gaya pengereman","Pengisian baterai|Pengaturan bahan bakar|Pendinginan mesin"],
+["CBS","Combined Braking System menghubungkan kerja pengereman depan dan belakang sesuai rancangan kendaraan.","Tuas rem|Mekanisme pembagi|Rem depan dan belakang","Masukan pengereman|Gaya diteruskan|Rem bekerja sesuai rancangan","CBS dapat ditemukan pada sejumlah sepeda motor.","CBS berbeda dari ABS karena prinsip kerjanya berbeda.","Apa kepanjangan CBS?","Combined Braking System","Central Battery System|Cooling Brake Sensor|Control Bike Speed"],
+["TPMS","Tire Pressure Monitoring System memantau tekanan ban dan memberikan peringatan apabila diperlukan.","Sensor tekanan|Unit penerima|Indikator peringatan","Tekanan dibaca|Data diproses|Peringatan ditampilkan","TPMS membantu pengemudi mengetahui kondisi tekanan ban.","TPMS merupakan sistem pemantauan tekanan ban.","Apa yang dipantau TPMS?","Tekanan ban","Tegangan aki|Suhu oli|Putaran mesin"],
+["HSA dan HDC","Hill Start Assist membantu ketika mulai bergerak di tanjakan, sedangkan Hill Descent Control membantu mengendalikan laju ketika menurun.","Sensor kemiringan|Unit kontrol|Sistem kendaraan","Kondisi jalan dikenali|Sistem menentukan bantuan|Kendaraan mendapat dukungan","Keduanya merupakan bantuan berkendara pada kondisi jalan tertentu.","HSA dan HDC memiliki tujuan berbeda.","Apa fungsi HSA?","Membantu saat mulai bergerak di tanjakan","Mendinginkan rem|Mengisi bahan bakar|Mengukur tegangan"],
+["EPS dan IMU","EPS membantu pengoperasian kemudi secara elektrik. IMU mengukur gerak seperti percepatan dan kecepatan sudut.","Sensor|Unit kontrol|Motor bantuan atau data gerak","Kondisi dibaca|Data diproses|Bantuan atau informasi dihasilkan","IMU digunakan pada berbagai sistem kendaraan modern.","EPS dan IMU merupakan teknologi dengan fungsi berbeda.","Apa yang diukur akselerometer dalam IMU?","Percepatan","Tekanan bahan bakar|Tegangan baterai|Ketebalan ban"]
+],
+
+drawing:[
+["Proyeksi Ortogonal","Proyeksi ortogonal menggambarkan objek melalui beberapa pandangan tegak lurus untuk menjelaskan bentuknya.","Tampak depan|Tampak atas|Tampak samping","Objek tiga dimensi|Pandangan diproyeksikan|Gambar dua dimensi","Gambar komponen dapat dijelaskan dari beberapa arah.","Beberapa tampak membantu memahami bentuk objek.","Apa tujuan proyeksi ortogonal?","Menjelaskan bentuk melalui beberapa tampak","Mengukur tegangan|Mengubah material|Menghasilkan panas"],
+["Skala Gambar","Skala adalah perbandingan ukuran pada gambar dengan ukuran sebenarnya. Skala 1:2 berarti gambar setengah ukuran sebenarnya.","Ukuran gambar|Ukuran sebenarnya|Perbandingan","Objek nyata|Ukuran dibandingkan|Skala ditentukan","Objek 100 mm digambar 50 mm pada skala 1:2.","Skala menunjukkan perbandingan ukuran.","Apa arti skala 1:2?","Gambar setengah ukuran sebenarnya","Gambar dua kali ukuran sebenarnya|Ukuran selalu sama|Tanpa ukuran"],
+["Garis dan Dimensi","Gambar teknik menggunakan jenis garis dan informasi ukuran untuk menyampaikan bentuk serta dimensi benda.","Garis benda|Garis ukuran|Angka dimensi","Bentuk digambar|Ukuran ditunjukkan|Informasi dibaca","Garis ukuran membantu menunjukkan panjang komponen.","Dimensi memberikan informasi ukuran pada gambar.","Apa fungsi dimensi pada gambar teknik?","Menunjukkan ukuran benda","Menentukan warna benda|Mengukur listrik|Menghasilkan putaran"],
+["Pengenalan CAD","Computer Aided Design menggunakan perangkat lunak untuk membuat dan mengolah gambar teknik digital.","Geometri|Dimensi digital|Model CAD","Konsep objek|Model dibuat|Gambar divisualisasikan","CAD digunakan untuk membuat model komponen dan gambar kerja.","CAD membantu proses desain secara digital.","Apa kepanjangan CAD?","Computer Aided Design","Central Automatic Device|Computer Analog Data|Control Air Design"]
+],
+
+measure:[
+["Jangka Sorong","Jangka sorong digunakan untuk mengukur dimensi luar, dalam, dan kedalaman sesuai jenis alat.","Rahang luar|Rahang dalam|Batang kedalaman","Objek diukur|Skala dibaca|Hasil dicatat","Jangka sorong dapat digunakan untuk memeriksa diameter benda.","Pembacaan bergantung pada jenis dan ketelitian alat.","Bagian apa digunakan untuk mengukur diameter dalam?","Rahang dalam","Rahang luar|Baterai|Motor"],
+["Mikrometer Luar","Mikrometer luar mengukur dimensi luar benda kecil dengan ketelitian tinggi sesuai spesifikasi alat.","Anvil|Spindle|Sleeve dan thimble","Benda diukur|Skala dibaca|Hasil dicatat","Mikrometer digunakan untuk memeriksa ketebalan atau diameter luar.","Ketelitian dan rentang ukur ditentukan oleh alat.","Apa fungsi mikrometer luar?","Mengukur dimensi luar benda","Mengukur arus|Mengukur tekanan udara|Mengukur putaran"],
+["Dial Gauge","Dial gauge menunjukkan perubahan perpindahan kecil melalui jarum indikator.","Contact point|Jarum indikator|Skala","Perpindahan terjadi|Mekanisme merespons|Jarum menunjukkan perubahan","Dial gauge digunakan untuk memeriksa penyimpangan gerak atau posisi.","Dial gauge mengukur perubahan perpindahan kecil.","Apa yang ditunjukkan dial gauge?","Perubahan perpindahan kecil","Tegangan listrik|Kadar bahan bakar|Daya mesin"],
+["Multimeter","Multimeter adalah alat untuk mengukur besaran listrik seperti tegangan, arus, dan hambatan sesuai fungsi alat.","Display|Selector|Probe","Besaran listrik|Alat mengukur|Nilai ditampilkan","Multimeter digital menampilkan hasil pengukuran dalam angka.","Mode pengukuran harus sesuai besaran yang diperiksa.","Apa satuan tegangan listrik?","Volt","Newton|Meter|Liter"]
+],
+
+material:[
+["Material Logam","Logam merupakan kelompok material dengan sifat yang berbeda berdasarkan komposisi dan proses pembuatannya.","Besi atau baja|Aluminium|Paduan logam","Material dipilih|Sifat dipertimbangkan|Komponen digunakan","Aluminium digunakan pada beberapa komponen karena relatif ringan.","Pemilihan material bergantung pada kebutuhan.","Material apa dikenal relatif ringan?","Aluminium","Beton|Kayu|Karet"],
+["Proses Press","Proses press membentuk material dengan gaya tekan menggunakan peralatan pembentuk.","Material|Dies|Mesin press","Material masuk|Gaya tekan bekerja|Bentuk berubah","Press digunakan pada proses produksi lembaran logam.","Press merupakan proses pembentukan material.","Apa gaya utama pada proses press?","Gaya tekan","Gaya listrik|Gaya magnet saja|Gaya apung"],
+["Welding","Welding adalah proses penyambungan material, umumnya logam, dengan prinsip penggabungan pada area sambungan.","Material dasar|Area sambungan|Sumber energi","Material disiapkan|Area sambungan diproses|Sambungan terbentuk","Welding digunakan dalam produksi berbagai rangka dan struktur.","Welding termasuk proses penyambungan.","Apa tujuan utama welding?","Menyambung material","Mengukur tegangan|Menghitung skala|Mendinginkan ruangan"],
+["Assembling dan Painting","Assembling adalah proses perakitan komponen, sedangkan painting adalah proses pelapisan permukaan menggunakan cat.","Komponen|Proses perakitan|Pelapisan permukaan","Bagian disatukan|Produk terbentuk|Permukaan dilapisi","Keduanya merupakan bagian dari proses produksi kendaraan.","Perakitan dan pelapisan memiliki fungsi berbeda.","Apa arti assembling?","Proses perakitan","Proses pengukuran|Proses pendinginan|Proses pembakaran"]
+],
+
+k3:[
+["Dasar K3","Keselamatan dan Kesehatan Kerja bertujuan mengurangi risiko dan menjaga lingkungan kerja tetap aman.","Identifikasi bahaya|Prosedur keselamatan|Pengawasan","Bahaya dikenali|Risiko dipertimbangkan|Tindakan aman diterapkan","Bengkel menerapkan aturan keselamatan sebelum kegiatan berlangsung.","Keselamatan merupakan bagian penting dari pekerjaan teknik.","Apa kepanjangan K3?","Keselamatan dan Kesehatan Kerja","Kontrol dan Kecepatan Kerja|Kualitas Kendaraan Kerja|Kunci Keselamatan Kendaraan"],
+["Alat Pelindung Diri","APD adalah perlengkapan yang membantu melindungi pekerja dari bahaya sesuai jenis pekerjaan.","Helm keselamatan|Pelindung mata|Sepatu keselamatan","Bahaya dikenali|APD sesuai dipilih|Perlindungan digunakan","Pelindung mata digunakan pada pekerjaan dengan risiko terhadap mata.","APD harus sesuai jenis bahaya dan aturan tempat kerja.","Apa fungsi APD?","Membantu melindungi dari bahaya kerja","Menambah tenaga mesin|Mengukur arus|Mengganti prosedur keselamatan"],
+["Ergonomi Bengkel","Ergonomi membahas penyesuaian pekerjaan dan lingkungan agar lebih nyaman, efisien, dan mengurangi risiko.","Posisi kerja|Lingkungan|Beban kerja","Aktivitas diamati|Risiko dikenali|Penyesuaian dilakukan","Penataan area kerja dapat membantu kenyamanan dan keteraturan.","Ergonomi memperhatikan manusia dan lingkungan kerja.","Apa tujuan ergonomi?","Menyesuaikan pekerjaan dengan manusia","Menambah suhu ruangan|Menaikkan putaran mesin|Mengukur tegangan"],
+["Budaya 5R","5R merupakan pendekatan pengelolaan tempat kerja: Ringkas, Rapi, Resik, Rawat, dan Rajin.","Ringkas|Rapi dan Resik|Rawat dan Rajin","Barang dipilah|Area ditata dan dibersihkan|Kebiasaan dipertahankan","Peralatan yang ditata membantu menciptakan area kerja teratur.","5R membantu membangun kebiasaan kerja yang tertib.","Apa tujuan penerapan 5R?","Menciptakan tempat kerja yang tertib dan terawat","Menaikkan tenaga mesin|Mengganti semua peralatan|Menghapus aturan keselamatan"]
+]
+
+};
+
+const lessons=[];
+Object.keys(raw).forEach(category=>{
+raw[category].forEach((r,index)=>{
+lessons.push({
+id:category+"-"+index,
+category,
+title:r[0],
+definition:r[1],
+parts:r[2].split("|"),
+flow:r[3].split("|"),
+example:r[4],
+summary:r[5],
+question:r[6],
+correct:r[7],
+wrong:r[8].split("|")
+});
+});
+});
+
+const TOTAL=lessons.length;
+const QUIZ_TIME=15;
+const QUIZ_COUNT=10;
+
+function readStorage(key,fallback){
+try{
+const value=localStorage.getItem("engineeros_v2_"+key);
+return value?JSON.parse(value):fallback;
+}catch(e){return fallback}
+}
+
+function saveStorage(key,value){
+try{
+localStorage.setItem("engineeros_v2_"+key,JSON.stringify(value));
+return true;
+}catch(e){return false}
+}
+
+let completed=readStorage("completed",[]);
+let history=readStorage("history",[]);
+let notes=readStorage("notes","");
+let seconds=Number(readStorage("studySeconds",0))||0;
+
+if(!Array.isArray(completed))completed=[];
+if(!Array.isArray(history))history=[];
+
+let page="dashboard";
+let activeCategory=null;
+let activeLesson=null;
+let quiz=null;
+let timerInterval=null;
+let timerTimeout=null;
+let questionDeadline=0;
+
+const content=document.getElementById("content");
+
+function esc(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function shuffle(array){
+const a=[...array];
+for(let i=a.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+function getModule(id){
+return modules.find(m=>m.id===id);
+}
+
+function getLesson(id){
+return lessons.find(l=>l.id===id);
+}
+
+function formatTime(s){
+s=Math.max(0,Math.floor(s));
+return [
+Math.floor(s/3600),
+Math.floor(s/60)%60,
+s%60
+].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
+function updateClock(){
+const d=new Date();
+document.getElementById("clock").textContent=
+d.toLocaleTimeString("id-ID",{hour12:false});
+document.getElementById("date").textContent=
+d.toLocaleDateString("id-ID",{
+weekday:"long",day:"numeric",month:"short",year:"numeric"
+});
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+setInterval(()=>{
+if(!document.hidden){
+seconds++;
+saveStorage("studySeconds",seconds);
+const el=document.getElementById("studyTime");
+if(el)el.textContent=formatTime(seconds);
+}
+},1000);
+
+function toggleMenu(){
+document.getElementById("sidebar").classList.toggle("open");
+}
+
+function closeMenu(){
+document.getElementById("sidebar").classList.remove("open");
+}
+
+function navButton(label,icon,action,key){
+return `<button class="navbtn ${page===key?"active":""}"
+onclick="${action}">${icon} &nbsp; ${esc(label)}</button>`;
+}
+
+function renderNav(){
+let html=navButton("Dashboard","⌂","openDashboard()","dashboard");
+
+modules.forEach(m=>{
+html+=navButton(m.name,m.icon,
+`openModule('${m.id}')`,
+activeCategory===m.id?"category":"");
+});
+
+html+=navButton("Engineering Exam","✦","openQuiz()","quiz");
+html+=navButton("Riwayat Nilai","◷","openHistory()","history");
+html+=navButton("Kalkulator Teknik","⊞","openCalculator()","calculator");
+html+=navButton("Engineer Notes","▤","openNotes()","notes");
+
+document.getElementById("navigation").innerHTML=html;
+}
+
+function stopTimer(){
+clearInterval(timerInterval);
+clearTimeout(timerTimeout);
+timerInterval=null;
+timerTimeout=null;
+}
+
+function resetPage(){
+stopTimer();
+quiz=null;
+activeCategory=null;
+activeLesson=null;
+closeMenu();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function percentage(n,total){
+return total?Math.round(n/total*100):0;
+}
+
+function progressHTML(done,total){
+return `<div class="progress-track">
+<div class="progress-fill" style="width:${percentage(done,total)}%"></div>
+</div>`;
+}
+
+function heroSVG(){
+return `<svg viewBox="0 0 400 300" fill="none"
+stroke="#00e5ff" stroke-width="2">
+<g opacity=".25">
+${Array.from({length:10},(_,i)=>
+`<path d="M${i*45} 0V300"/>`).join("")}
+${Array.from({length:8},(_,i)=>
+`<path d="M0 ${i*40}H400"/>`).join("")}
+</g>
+<circle cx="205" cy="150" r="100" stroke-dasharray="8 8"/>
+<circle cx="205" cy="150" r="83"/>
+<circle cx="205" cy="150" r="45"/>
+<circle cx="205" cy="150" r="15"/>
+<path d="M205 20V55M205 245V280M75 150H120M290 150H335"/>
+<path d="M145 90L180 65H230L270 100V195L230 230H180L140 195V120Z"/>
+<path d="M150 115L190 85H220L255 115M145 185L185 215H230L255 190"/>
+<path d="M45 75H125M285 75H360M45 225H125M285 225H360"/>
+<path d="M55 65V85M350 65V85M55 215V235M350 215V235"/>
+<text x="205" y="155" text-anchor="middle"
+fill="#00e5ff" stroke="none" font-size="13">ENGINEERING</text>
+</svg>`;
+}
+
+function openDashboard(){
+resetPage();
+page="dashboard";
+const done=completed.length;
+const best=history.length?Math.max(...history.map(h=>h.score)):0;
+
+content.innerHTML=`
+<div class="hero">
+<div>
+<div class="eyebrow">ENGINEER OS / VERSION 2.0</div>
+<h1>LEARN • PRACTICE<br><span>MASTER ENGINEERING</span></h1>
+<p>Platform pembelajaran teknik dengan ilustrasi materi, latihan interaktif dan pemantauan perkembangan belajar.</p>
+<button class="btn primary" onclick="openLibrary()">▶ MULAI BELAJAR</button>
+</div>
+<div class="hero-art">${heroSVG()}</div>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>${TOTAL}</strong><small>Total materi</small></div>
+<div class="stat"><strong>${percentage(done,TOTAL)}%</strong><small>Progress belajar</small></div>
+<div class="stat"><strong>${best}</strong><small>Nilai terbaik</small></div>
+<div class="stat"><strong>15s</strong><small>Waktu per soal</small></div>
+</div>
+
+<h3 class="section-title">PROGRESS PEMBELAJARAN</h3>
+<div class="panel">
+<div class="progress-row">
+<span>${done} dari ${TOTAL} materi selesai</span>
+<span>${percentage(done,TOTAL)}%</span>
+</div>
+${progressHTML(done,TOTAL)}
+<p class="muted">Waktu belajar aktif: <b id="studyTime">${formatTime(seconds)}</b></p>
+</div>
+
+<div class="toolbar">
+<input class="search" placeholder="Cari materi teknik..."
+oninput="searchLessons(this.value)">
+<button class="btn" onclick="openQuiz()">⚡ ENGINEERING EXAM</button>
+</div>
+
+<div id="searchResults"></div>
+
+<h3 class="section-title">MODUL ENGINEERING</h3>
+<div class="modules">
+${modules.map(m=>{
+const items=lessons.filter(l=>l.category===m.id);
+const finished=items.filter(l=>completed.includes(l.id)).length;
+return `
+<div class="module" onclick="openModule('${m.id}')"
+role="button" tabindex="0"
+onkeydown="if(event.key==='Enter')openModule('${m.id}')">
+<div class="module-icon">${m.icon}</div>
+<h3>${esc(m.name)}</h3>
+<p>${esc(m.desc)}</p>
+${progressHTML(finished,items.length)}
+<div class="progress-row">
+<span>${items.length} materi</span>
+<span>${finished}/${items.length} selesai</span>
+</div>
+</div>`;
+}).join("")}
+</div>`;
+renderNav();
+}
+
+function searchLessons(query){
+const box=document.getElementById("searchResults");
+if(!box)return;
+const q=query.trim().toLowerCase();
+if(!q){box.innerHTML="";return}
+const found=lessons.filter(l=>
+(l.title+" "+l.definition).toLowerCase().includes(q));
+box.innerHTML=`
+<h3 class="section-title">HASIL PENCARIAN</h3>
+<div class="topic-list">
+${found.length?found.map(topicCard).join(""):
+`<div class="empty">Materi tidak ditemukan.</div>`}
+</div>`;
+}
+
+function topicCard(l){
+return `
+<div class="topic-card" role="button" tabindex="0"
+onclick="openLesson('${l.id}')"
+onkeydown="if(event.key==='Enter')openLesson('${l.id}')">
+<small>${completed.includes(l.id)?"✓ SELESAI":"○ BELUM SELESAI"}</small>
+<h3>${esc(l.title)}</h3>
+<p class="muted">${esc(l.definition.slice(0,100))}...</p>
+<span style="color:var(--cyan);font-size:13px">Buka materi →</span>
+</div>`;
+}
+
+function openLibrary(){
+resetPage();
+page="library";
+content.innerHTML=`
+<div class="eyebrow">ENGINEERING DATABASE</div>
+<h1>Semua Materi</h1>
+<input class="search" placeholder="Cari materi..."
+oninput="filterLibrary(this.value)">
+<div id="libraryList" class="topic-list" style="margin-top:20px">
+${lessons.map(topicCard).join("")}
+</div>`;
+renderNav();
+}
+
+function filterLibrary(value){
+const q=value.toLowerCase();
+const list=document.getElementById("libraryList");
+const found=lessons.filter(l=>
+(l.title+" "+l.definition).toLowerCase().includes(q));
+list.innerHTML=found.length?found.map(topicCard).join(""):
+`<div class="empty">Materi tidak ditemukan.</div>`;
+}
+
+function openModule(id){
+const m=getModule(id);
+if(!m)return;
+resetPage();
+page="category";
+activeCategory=id;
+const items=lessons.filter(l=>l.category===id);
+const done=items.filter(l=>completed.includes(l.id)).length;
+
+content.innerHTML=`
+<div class="lesson">
+<button class="btn secondary" onclick="openDashboard()">← Dashboard</button>
+<div class="eyebrow" style="margin-top:22px">ENGINEERING MODULE</div>
+<h1>${esc(m.icon)} ${esc(m.name)}</h1>
+<p class="muted">${esc(m.desc)}</p>
+<div class="panel">
+<div class="progress-row"><span>Progress modul</span><span>${done}/${items.length}</span></div>
+${progressHTML(done,items.length)}
+</div>
+<h3 class="section-title">DAFTAR MATERI</h3>
+<div class="topic-list">${items.map(topicCard).join("")}</div>
+</div>`;
+renderNav();
+}
+
+/*
+DIAGRAM SVG
+Setiap topik memiliki ilustrasi berdasarkan
+komponen dan alur khusus materi tersebut.
+Diagram ini konseptual, bukan gambar kerja pabrikan.
+*/
+
+function wrapText(text,x,y,maxChars=17){
+const words=text.split(" ");
+const lines=[];
+let current="";
+words.forEach(w=>{
+if((current+" "+w).trim().length>maxChars&&current){
+lines.push(current);
+current=w;
+}else current=(current+" "+w).trim();
+});
+if(current)lines.push(current);
+return lines.map((line,i)=>
+`<tspan x="${x}" dy="${i?17:0}">${esc(line)}</tspan>`
+).join("");
+}
+
+function iconDrawing(category,x,y){
+const common=`stroke="#00e5ff" stroke-width="2.2" fill="none"
+stroke-linecap="round" stroke-linejoin="round"`;
+const shapes={
+mechanical:`
+<circle cx="0" cy="0" r="30"/>
+<circle cx="0" cy="0" r="15"/>
+<path d="M-38 0H-20M20 0H38M0 -38V-20M0 20V38M-27 -27L-17 -17M27 27L17 17M-27 27L-17 17M27 -27L17 -17"/>
+<path d="M0 0L23 -20" stroke="#fff"/>
+`,
+motor:`
+<rect x="-34" y="-30" width="68" height="48" rx="6"/>
+<path d="M-26 -20H26M-26 -10H26M-26 0H26"/>
+<path d="M0 18V45M0 45L25 58"/>
+<circle cx="30" cy="62" r="14"/>
+<circle cx="30" cy="62" r="5"/>
+<path d="M-15 -42V-30M15 -42V-30"/>
+`,
+electric:`
+<rect x="-38" y="-26" width="76" height="52" rx="6"/>
+<path d="M-25 -36V-26M25 -36V-26"/>
+<path d="M0 -18L-15 5H-3L-10 20L18 -8H5L12 -18Z" fill="#00e5ff22"/>
+<path d="M-29 38H29"/>
+`,
+safety:`
+<circle cx="0" cy="0" r="39"/>
+<circle cx="0" cy="0" r="29"/>
+<circle cx="0" cy="0" r="12"/>
+<path d="M-45 -20H-30V20H-45M45 -20H30V20H45"/>
+<path d="M-25 -15L-18 -22M25 15L18 22"/>
+<text x="0" y="65" fill="#00e5ff" stroke="none" font-size="12" text-anchor="middle">SAFETY</text>
+`,
+drawing:`
+<rect x="-48" y="-40" width="96" height="80"/>
+<rect x="-35" y="-25" width="25" height="25"/>
+<rect x="12" y="-25" width="25" height="25"/>
+<rect x="-35" y="10" width="25" height="20"/>
+<path d="M-22 0V10M-10 -12H12M0 -25V30" stroke-dasharray="4 4"/>
+<path d="M-35 36H37"/>
+`,
+measure:`
+<path d="M-45 25H45V38H-45Z"/>
+<path d="M-45 25V-25H-25V5H-10V25"/>
+<path d="M15 25V5H25V-25H45V25"/>
+<path d="M-38 30V38M-28 32V38M-18 30V38M-8 32V38M2 30V38M12 32V38M22 30V38M32 32V38"/>
+`,
+material:`
+<path d="M-38 -20L0 -42L38 -20L0 2Z"/>
+<path d="M-38 -20V22L0 44L38 22V-20"/>
+<path d="M0 2V44"/>
+<path d="M-38 1L0 23L38 1M-38 10L0 32L38 10"/>
+`,
+k3:`
+<path d="M-42 5A42 42 0 0 1 42 5"/>
+<path d="M-48 5H48V15H-48Z"/>
+<path d="M-10 -36V-5H10V-36"/>
+<path d="M-28 -5H28"/>
+<path d="M-20 30H20M0 20V40"/>
+`
+};
+return `<g transform="translate(${x} ${y})" ${common}>${shapes[category]||""}</g>`;
+}
+
+function createDiagram(l){
+const m=getModule(l.category);
+const w=900,h=380;
+const xs=[155,450,745];
+let svg=`
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 ${w} ${h}" role="img"
+aria-label="${esc(l.title)}: diagram ilustratif">
+<defs>
+<pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+<path d="M25 0H0V25" fill="none" stroke="#0d3652" stroke-width="1"/>
+</pattern>
+<linearGradient id="boxGradient" x2="0" y2="1">
+<stop stop-color="#0c2840"/>
+<stop offset="1" stop-color="#05121f"/>
+</linearGradient>
+<marker id="arrow" markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0L8 4L0 8Z" fill="#00e5ff"/>
+</marker>
+</defs>
+<rect width="${w}" height="${h}" fill="#03101e"/>
+<rect width="${w}" height="${h}" fill="url(#grid)"/>
+<text x="25" y="30" fill="#00e5ff" font-size="13"
+letter-spacing="2">ENGINEER OS / ${esc(m.name)}</text>
+<text x="25" y="61" fill="#e5f7ff" font-size="25"
+font-weight="bold">${esc(l.title)}</text>
+<text x="25" y="82" fill="#7fa9c3" font-size="11">
+DIAGRAM ILUSTRATIF • BUKAN SKEMA TEKNIS PABRIKAN
+</text>
+`;
+
+l.parts.forEach((part,i)=>{
+const x=xs[i];
+svg+=`
+<rect x="${x-130}" y="110" width="260" height="175"
+rx="8" fill="url(#boxGradient)" stroke="#08799d"/>
+<text x="${x}" y="135" fill="#00e5ff" text-anchor="middle"
+font-size="11">0${i+1} / KONSEP</text>
+${iconDrawing(l.category,x,190)}
+<text x="${x}" y="260" text-anchor="middle"
+fill="#e5f7ff" font-size="14" font-weight="bold">
+${wrapText(part,x,260,30)}
+</text>`;
+if(i<2){
+svg+=`<path d="M${x+133} 195H${xs[i+1]-136}"
+stroke="#00e5ff" stroke-width="2" marker-end="url(#arrow)"/>`;
+}
+});
+
+svg+=`<path d="M25 305H875" stroke="#16405c"/>`;
+l.flow.forEach((step,i)=>{
+const x=xs[i];
+svg+=`
+<text x="${x}" y="335" text-anchor="middle"
+fill="#70cde8" font-size="13">
+${wrapText(step,x,335,32)}
+</text>`;
+});
+svg+=`</svg>`;
+return svg;
+}
+
+function openLesson(id){
+const l=getLesson(id);
+if(!l)return;
+resetPage();
+page="lesson";
+activeLesson=id;
+activeCategory=l.category;
+
+const siblings=lessons.filter(x=>x.category===l.category);
+const pos=siblings.findIndex(x=>x.id===id);
+const next=siblings[pos+1];
+
+content.innerHTML=`
+<article class="lesson">
+<button class="btn secondary" onclick="openModule('${l.category}')">
+← Kembali ke modul
+</button>
+
+<div class="lesson-header">
+<div>
+<div class="eyebrow" style="margin-top:20px">
+${esc(getModule(l.category).name.toUpperCase())} / MATERI ${pos+1}
+</div>
+<h1>${esc(l.title)}</h1>
+</div>
+<button class="btn" onclick="markComplete('${l.id}')"
+id="completeBtn">
+${completed.includes(l.id)?"✓ Sudah selesai":"✓ Tandai selesai"}
+</button>
+</div>
+
+<div class="diagram">
+${createDiagram(l)}
+<div class="diagram-caption">
+Gambar ilustratif: ${esc(l.title)}. Label dan alur disesuaikan dengan materi.
+</div>
+</div>
+
+<div class="lesson-grid">
+<section class="panel full">
+<h3>01 / Pengertian</h3>
+<p>${esc(l.definition)}</p>
+</section>
+
+<section class="panel">
+<h3>02 / Komponen atau konsep utama</h3>
+<ul>${l.parts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+</section>
+
+<section class="panel">
+<h3>03 / Cara kerja atau urutan konsep</h3>
+<ol>${l.flow.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+</section>
+
+<section class="panel full">
+<h3>04 / Contoh penerapan</h3>
+<p>${esc(l.example)}</p>
+</section>
+
+<section class="panel full">
+<h3>05 / Ringkasan penting</h3>
+<p>${esc(l.summary)}</p>
+</section>
+</div>
+
+<div class="notice">
+<b>CATATAN TEKNIK</b><br>
+Materi ini merupakan pembelajaran dasar. Untuk spesifikasi, diagnosis, atau pekerjaan bengkel nyata, gunakan sumber resmi pabrikan dan arahan guru atau instruktur.
+</div>
+
+<div class="toolbar">
+${pos>0?`<button class="btn secondary" onclick="openLesson('${siblings[pos-1].id}')">← Materi sebelumnya</button>`:""}
+${next?`<button class="btn primary" onclick="openLesson('${next.id}')">Materi berikutnya →</button>`:
+`<button class="btn primary" onclick="openQuiz()">Mulai ujian →</button>`}
+</div>
+</article>`;
+renderNav();
+}
+
+function markComplete(id){
+if(!completed.includes(id)){
+completed.push(id);
+saveStorage("completed",completed);
+}
+const btn=document.getElementById("completeBtn");
+if(btn)btn.textContent="✓ Sudah selesai";
+}
+
+function openQuiz(){
+resetPage();
+page="quiz";
+content.innerHTML=`
+<div class="quiz-box">
+<div class="eyebrow">ENGINEERING EXAM / V2</div>
+<h1>Engineering Exam</h1>
+<div class="panel">
+<h3>PERATURAN UJIAN</h3>
+<ul>
+<li>${QUIZ_COUNT} soal pilihan ganda acak.</li>
+<li>15 detik untuk setiap soal.</li>
+<li>Waktu dihitung menggunakan waktu nyata.</li>
+<li>Waktu habis otomatis lanjut.</li>
+<li>Jawaban benar bernilai 10 poin.</li>
+<li>Hasil dan pembahasan ditampilkan di akhir.</li>
+<li>Soal diambil dari seluruh modul.</li>
+</ul>
+<div class="notice">
+Baca materi terlebih dahulu untuk hasil belajar yang lebih baik.
+</div>
+<button class="btn primary" onclick="startQuiz()">▶ MULAI UJIAN</button>
+</div>
+</div>`;
+renderNav();
+}
+
+function startQuiz(){
+stopTimer();
+const selected=shuffle(lessons).slice(0,QUIZ_COUNT);
+quiz={
+questions:selected.map(l=>({
+lesson:l,
+options:shuffle([l.correct,...l.wrong])
+})),
+index:0,
+score:0,
+answers:[],
+locked:false
+};
+renderQuestion();
+}
+
+function renderQuestion(){
+stopTimer();
+if(!quiz)return;
+if(quiz.index>=quiz.questions.length){
+finishQuiz();
+return;
+}
+
+quiz.locked=false;
+const q=quiz.questions[quiz.index];
+const number=quiz.index+1;
+
+content.innerHTML=`
+<div class="quiz-box">
+<div class="eyebrow">ENGINEERING EXAM / ACTIVE</div>
+<div class="timer-wrap">
+<div>
+<h2>Soal ${number} / ${quiz.questions.length}</h2>
+<div class="muted">${esc(getModule(q.lesson.category).name)}</div>
+</div>
+<div class="timer" id="timer">
+<div class="timer-inner">
+<b id="timerValue">${QUIZ_TIME}</b>
+<small>DETIK</small>
+</div>
+</div>
+</div>
+
+${progressHTML(number,quiz.questions.length)}
+
+<div class="panel" style="margin-top:20px">
+<h2 style="line-height:1.5">${esc(q.lesson.question)}</h2>
+<div id="answers">
+${q.options.map((option,i)=>`
+<button class="answer" data-index="${i}"
+onclick="answerQuestion(${i})">
+<b style="color:var(--cyan)">${String.fromCharCode(65+i)}.</b>
+${esc(option)}
+</button>`).join("")}
+</div>
+<div id="feedback" style="margin-top:15px;min-height:40px"></div>
+</div>
+</div>`;
+
+questionDeadline=Date.now()+QUIZ_TIME*1000;
+
+function updateTimer(){
+if(!quiz||quiz.locked)return;
+const remaining=Math.max(0,
+Math.ceil((questionDeadline-Date.now())/1000));
+const timer=document.getElementById("timer");
+const value=document.getElementById("timerValue");
+
+if(timer){
+timer.style.setProperty("--pct",
+(remaining/QUIZ_TIME*100)+"%");
+timer.classList.toggle("warning",remaining<=5);
+}
+if(value)value.textContent=remaining;
+if(Date.now()>=questionDeadline){
+answerQuestion(-1);
+}
+}
+
+updateTimer();
+timerInterval=setInterval(updateTimer,100);
+}
+
+function answerQuestion(index){
+if(!quiz||quiz.locked)return;
+if(Date.now()>=questionDeadline)index=-1;
+quiz.locked=true;
+clearInterval(timerInterval);
+
+const q=quiz.questions[quiz.index];
+const selected=index>=0?q.options[index]:null;
+const correct=selected===q.lesson.correct;
+
+if(correct)quiz.score+=10;
+
+quiz.answers.push({
+question:q.lesson.question,
+selected,
+correctAnswer:q.lesson.correct,
+explanation:q.lesson.summary,
+correct
+});
+
+document.querySelectorAll(".answer").forEach((button,i)=>{
+button.disabled=true;
+if(q.options[i]===q.lesson.correct){
+button.classList.add("correct");
+}
+if(i===index&&!correct){
+button.classList.add("wrong");
+}
+});
+
+const feedback=document.getElementById("feedback");
+if(feedback){
+feedback.innerHTML=correct?
+`<span class="good">✓ Benar!</span>`:
+index===-1?
+`<span class="bad">Waktu habis!</span>`:
+`<span class="bad">Jawaban belum tepat.</span>`;
+}
+
+timerTimeout=setTimeout(()=>{
+if(!quiz)return;
+quiz.index++;
+renderQuestion();
+},750);
+}
+
+function finishQuiz(){
+stopTimer();
+if(!quiz)return;
+
+const result={
+date:new Date().toLocaleString("id-ID"),
+score:quiz.score,
+total:quiz.questions.length,
+correct:quiz.answers.filter(a=>a.correct).length
+};
+
+history.unshift(result);
+history=history.slice(0,50);
+saveStorage("history",history);
+
+const resultQuiz=quiz;
+
+content.innerHTML=`
+<div class="quiz-box">
+<div class="eyebrow">EXAM COMPLETED</div>
+<h1>Hasil Ujian</h1>
+<div class="panel">
+<div class="score-big">${resultQuiz.score}</div>
+<div style="text-align:center;color:var(--muted)">DARI 100 POIN</div>
+<div class="stats" style="grid-template-columns:1fr 1fr">
+<div class="stat"><strong>${result.correct}</strong><small>Benar</small></div>
+<div class="stat"><strong>${result.total-result.correct}</strong><small>Salah / kosong</small></div>
+</div>
+</div>
+
+<h3 class="section-title">PEMBAHASAN JAWABAN</h3>
+<div class="panel">
+${resultQuiz.answers.map((a,i)=>`
+<div class="review">
+<b>${i+1}. ${esc(a.question)}</b>
+<p class="${a.correct?"good":"bad"}">
+Jawaban lu: ${esc(a.selected||"Tidak dijawab")}
+</p>
+<p class="good">Jawaban benar: ${esc(a.correctAnswer)}</p>
+<p class="muted">${esc(a.explanation)}</p>
+</div>`).join("")}
+</div>
+
+<div class="toolbar">
+<button class="btn primary" onclick="openQuiz()">Ujian lagi</button>
+<button class="btn secondary" onclick="openHistory()">Riwayat nilai</button>
+<button class="btn secondary" onclick="openDashboard()">Dashboard</button>
+</div>
+</div>`;
+
+quiz=null;
+}
+
+function openHistory(){
+resetPage();
+page="history";
+content.innerHTML=`
+<h1>Riwayat Nilai</h1>
+<div class="panel">
+${history.length?`
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Tanggal</th><th>Benar</th><th>Nilai</th>
+</tr></thead>
+<tbody>
+${history.map(h=>`
+<tr>
+<td>${esc(h.date)}</td>
+<td>${h.correct}/${h.total}</td>
+<td style="color:var(--cyan)">${h.score}</td>
+</tr>`).join("")}
+</tbody>
+</table>
+</div>`:
+`<div class="empty">Belum ada riwayat ujian.</div>`}
+</div>
+<div class="toolbar">
+<button class="btn" onclick="openQuiz()">Mulai ujian</button>
+</div>`;
+renderNav();
+}
+
+function openCalculator(){
+resetPage();
+page="calculator";
+content.innerHTML=`
+<div class="lesson">
+<div class="eyebrow">ENGINEERING TOOLS</div>
+<h1>Kalkulator Teknik</h1>
+<div class="panel">
+<label>Jenis perhitungan</label>
+<select id="calcType" onchange="updateCalcLabels()">
+<option value="ohm">Hukum Ohm — I = V / R</option>
+<option value="power">Daya listrik — P = V × I</option>
+<option value="torque">Torsi — τ = F × r</option>
+<option value="work">Usaha — W = F × s</option>
+<option value="mechanicalPower">Daya mekanik — P = W / t</option>
+</select>
+
+<div style="margin-top:18px">
+<label id="labelA">Tegangan (V)</label>
+<input id="calcA" type="number" placeholder="Masukkan nilai">
+</div>
+
+<div style="margin-top:18px">
+<label id="labelB">Hambatan (Ω)</label>
+<input id="calcB" type="number" placeholder="Masukkan nilai">
+</div>
+
+<div class="toolbar">
+<button class="btn primary" onclick="calculate()">HITUNG</button>
+</div>
+
+<div class="stat">
+<small>HASIL PERHITUNGAN</small>
+<strong id="calcResult">--</strong>
+</div>
+
+<div class="notice">
+Gunakan satuan yang sesuai. Hasil merupakan perhitungan dasar berdasarkan rumus ideal.
+</div>
+</div>
+</div>`;
+renderNav();
+}
+
+const calcDefinitions={
+ohm:["Tegangan (V)","Hambatan (Ω)","A",(a,b)=>a/b,true],
+power:["Tegangan (V)","Arus (A)","W",(a,b)=>a*b,false],
+torque:["Gaya tegak lurus (N)","Lengan momen (m)","N·m",(a,b)=>a*b,false],
+work:["Gaya searah perpindahan (N)","Perpindahan (m)","J",(a,b)=>a*b,false],
+mechanicalPower:["Usaha (J)","Waktu (s)","W",(a,b)=>a/b,true]
+};
+
+function updateCalcLabels(){
+const d=calcDefinitions[document.getElementById("calcType").value];
+document.getElementById("labelA").textContent=d[0];
+document.getElementById("labelB").textContent=d[1];
+document.getElementById("calcResult").textContent="--";
+}
+
+function calculate(){
+const aInput=document.getElementById("calcA").value;
+const bInput=document.getElementById("calcB").value;
+const result=document.getElementById("calcResult");
+const d=calcDefinitions[document.getElementById("calcType").value];
+
+if(aInput===""||bInput===""){
+result.textContent="Isi kedua nilai";
+return;
+}
+
+const a=Number(aInput),b=Number(bInput);
+if(!Number.isFinite(a)||!Number.isFinite(b)||(d[4]&&b<=0)){
+result.textContent="Nilai tidak valid";
+return;
+}
+
+const answer=d[3](a,b);
+if(!Number.isFinite(answer)){
+result.textContent="Tidak dapat dihitung";
+return;
+}
+
+result.textContent=Number(answer.toFixed(5))+" "+d[2];
+}
+
+function openNotes(){
+resetPage();
+page="notes";
+content.innerHTML=`
+<div class="lesson">
+<div class="eyebrow">PERSONAL ENGINEERING DATABASE</div>
+<h1>Engineer Notes</h1>
+<div class="panel">
+<h3>Catatan pribadi</h3>
+<textarea id="noteInput"
+placeholder="Tulis rumus, ringkasan, atau catatan materi di sini..."
+oninput="updateNotes(this.value)">${esc(notes)}</textarea>
+<div class="progress-row" style="margin-top:10px">
+<span id="noteStatus">Tersimpan di browser jika penyimpanan tersedia</span>
+<span id="noteCount">${notes.length} karakter</span>
+</div>
+</div>
+<div class="toolbar">
+<button class="btn secondary" onclick="clearNotes()">Hapus catatan</button>
+</div>
+</div>`;
+renderNav();
+}
+
+function updateNotes(value){
+notes=value;
+const saved=saveStorage("notes",notes);
+document.getElementById("noteCount").textContent=notes.length+" karakter";
+document.getElementById("noteStatus").textContent=
+saved?"Tersimpan di browser":"Penyimpanan tidak tersedia";
+}
+
+function clearNotes(){
+if(confirm("Hapus seluruh catatan?")){
+updateNotes("");
+document.getElementById("noteInput").value="";
+}
+}
+
+openDashboard();
+
+setTimeout(()=>{
+document.getElementById("bootText").textContent=
+"ENGINEERING DATABASE READY.";
+},900);
+
+setTimeout(()=>{
+const boot=document.getElementById("boot");
+boot.style.opacity="0";
+boot.style.pointerEvents="none";
+setTimeout(()=>boot.remove(),650);
+},1800);
+
+</script>
+</body>
+</html>
